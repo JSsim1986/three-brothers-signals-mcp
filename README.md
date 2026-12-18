@@ -1,0 +1,122 @@
+# Three Brothers Signals / 三兄弟信号
+
+**Your agent. Our signals. Your exchange.**
+**用你的 agent 接三兄弟信号，回你自己的交易所执行。**
+
+Read-only V6 / V10 / S3 trading signals for your own agent, over a hosted remote MCP endpoint.
+This repository contains only this listing manifest and documentation — no server code.
+The service itself runs on our hosted endpoint below.
+
+给你的 agent 读的只读 V6 / V10 / S3 交易信号，走托管远程 MCP endpoint。
+本仓库只有清单文件和说明文档，没有服务端代码；服务跑在下面的托管 endpoint。
+
+- **Remote MCP endpoint:** `https://mcp.threebrotherssignals.com/mcp` (streamable HTTP)
+- **Tool:** `get_latest_signals` (read-only) — latest signals from the last 24 hours for the
+strategy bound to your key: `signal_id`, `status`, `system`, `symbol`, `side`, `entry`,
+`stop`, `issued_at`, `updated_at`.
+- **Auth:** header `Authorization: Bearer <your-key>` — required to call the tool.
+Never put the key in the URL.
+
+## What it does / 做什么
+
+- One key follows **one strategy** (V6, V10 or S3) and connects to **one sub-account**.
+Following all three = three keys, three sub-accounts; funds and signals never mix.
+- Signals give entry and stop; position sizing and execution are yours, on your own exchange.
+- We never touch your funds or your exchange keys, and we never place orders for you.
+Do not send us your exchange API key — it is never needed.
+- Backtests are simulations, not live results. Signals are for reference only and are
+**not financial advice**. Automated execution is at your own risk.
+
+- 一把钥匙只跟**一个策略**（V6 / V10 / S3 三选一）、只接**一个子户口**。
+三个都跟 = 三把钥匙、三个子户口，钱分开、信号不串。
+- 信号只给进场与止损；仓位和执行由你自己在自己的交易所决定。
+- 我们不碰你的资金和交易所钥匙、不代下单。不要把交易所钥匙发给我们——用不上。
+- 回测为模拟，不是实盘。信号仅供参考，**不构成投资建议**，自动执行风险自负。
+
+## Get your key / 怎么领钥匙
+
+The key is claimed in the **Three Brothers Telegram app** — there is no key on this page or in
+this repository, and no key is ever sent by DM.
+
+钥匙在**三兄弟 Telegram App** 里领——本页和本仓库没有钥匙，也不会有人私信发钥匙给你。
+
+1. Open the Three Brothers bot in Telegram and launch the app:
+https://t.me/threebrothers_signals_bot
+2. In the app: **My → Agent API · Get your key**, then tap the strategy: **V6 / V10 / S3**.
+Included in the subscription at no extra cost, and available during the 90-day free period.
+No active subscription means no key — activate or renew first.
+3. The key is **shown only once**: copy and store it immediately, never share it.
+Claiming a new key for the same strategy voids the old one instantly.
+If the subscription lapses, keys stop working automatically; renew and claim a fresh key.
+
+1. 在 Telegram 打开三兄弟机器人并进入 App：https://t.me/threebrothers_signals_bot
+2. App 内：**「我的」→「Agent 接口 · 领钥匙」**，点你要跟的策略：**V6 / V10 / S3**。
+含在订阅里不加价，90 天免费期也能领；未订阅或已过期领不了，先开通/续费。
+3. 钥匙**只显示一次**：马上复制存好，不要发给任何人。同一策略重领，旧钥匙立即作废。
+订阅到期未续钥匙自动失效，续费后重新领一把即可。
+
+## Connect your agent / 接入你的 agent
+
+Add the remote MCP server to any MCP client that supports streamable HTTP with custom headers,
+using the endpoint above and your key in the `Authorization` header. Generic shape:
+
+把上面的远程 MCP endpoint 加进任何支持 streamable HTTP + 自定义请求头的 MCP 客户端，
+钥匙放 `Authorization` 头。通用写法：
+
+```json
+{
+"mcpServers": {
+"three-brothers-signals": {
+"type": "streamable-http",
+"url": "https://mcp.threebrotherssignals.com/mcp",
+"headers": {
+"Authorization": "Bearer <your-key>"
+}
+}
+}
+}
+```
+
+Claude Code example / Claude Code 例子：
+
+```bash
+claude mcp add --transport http three-brothers-signals \
+https://mcp.threebrotherssignals.com/mcp \
+--header "Authorization: Bearer <your-key>"
+```
+
+Then ask your agent to call `get_latest_signals` once and report what it returns
+(or "no current signal" if there is none in the last 24 hours).
+
+然后叫你的 agent 调用一次 `get_latest_signals` 并回报结果
+（最近 24 小时没有信号就回「没有当前信号」）。
+
+## Safe execution checklist / 安全执行清单
+
+- **Paper-trade first**, then start with the smallest real amount. / 先模拟，再最小额真钱。
+- **One strategy, one sub-account, one key.** Never connect a key to your main account.
+/ 一策略一子户口一钥匙，不要接主户口。
+- **Cap risk per trade** in your agent; size from the entry-to-stop distance.
+/ 在 agent 里写死单笔风险上限，按进场到止损的距离算仓位。
+- **Always place the stop on the exchange** when you enter; don't rely on the agent watching.
+/ 开仓同时在交易所挂好止损单，不要只靠 agent 盯着。
+- **Same `signal_id` = same signal.** Never open twice on one id; after downtime, check existing
+positions before doing anything — no catch-up orders on missed signals.
+/ 同一个 `signal_id` 只开一次；断线重启先查现有仓位，不补下错过的信号。
+- **Guard your key:** keep it only in your agent's config, never in chats or public repos.
+Suspect a leak? Claim a new key — the old one dies instantly.
+/ 钥匙只放自己 agent 配置里，不进聊天、不进公开仓库；怀疑泄露就重领，旧的立即作废。
+
+## Privacy / 隐私
+
+Read-only service: we never ask for or store exchange keys, wallet keys or seed phrases, and we
+never hold or move your funds. API keys are stored only as hashes.
+Full policy: https://mcp.threebrotherssignals.com/privacy
+
+只读服务：从不索取或保存交易所钥匙、钱包私钥或助记词，从不托管或转移你的资金；
+API 钥匙只存哈希。完整政策：https://mcp.threebrotherssignals.com/privacy
+
+---
+
+*Three Brothers Signals — signals only, execution is yours. Not financial advice.
+三兄弟信号——只给信号，执行在你。信号仅供参考，不构成投资建议。*
