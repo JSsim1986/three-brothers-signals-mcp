@@ -46,13 +46,13 @@ https://t.me/threebrothers_signals_bot
 Included in the subscription at no extra cost, and available during the 90-day free period.
 No active subscription means no key — activate or renew first.
 3. The key is **shown only once**: copy and store it immediately, never share it.
-Claiming a new key for the same strategy voids the old one instantly.
+Claiming a new key for the same strategy keeps the old one working for 24 hours, then it stops; tapping Disable in the app stops a key immediately.
 If the subscription lapses, keys stop working automatically; renew and claim a fresh key.
 
 1. 在 Telegram 打开三兄弟机器人并进入 App：https://t.me/threebrothers_signals_bot
 2. App 内：**「我的」→「Agent 接口 · 领钥匙」**，点你要跟的策略：**V6 / V10 / S3**。
 含在订阅里不加价，90 天免费期也能领；未订阅或已过期领不了，先开通/续费。
-3. 钥匙**只显示一次**：马上复制存好，不要发给任何人。同一策略重领，旧钥匙立即作废。
+3. 钥匙**只显示一次**：马上复制存好，不要发给任何人。同一策略重领，旧钥匙保留 24 小时后失效；点「停用」立即失效。
 订阅到期未续钥匙自动失效，续费后重新领一把即可。
 
 ## Connect your agent / 接入你的 agent
@@ -104,8 +104,8 @@ Then ask your agent to call `get_latest_signals` once and report what it returns
 positions before doing anything — no catch-up orders on missed signals.
 / 同一个 `signal_id` 只开一次；断线重启先查现有仓位，不补下错过的信号。
 - **Guard your key:** keep it only in your agent's config, never in chats or public repos.
-Suspect a leak? Claim a new key — the old one dies instantly.
-/ 钥匙只放自己 agent 配置里，不进聊天、不进公开仓库；怀疑泄露就重领，旧的立即作废。
+Suspect a leak? Tap Disable in the app immediately (claiming a new key alone leaves the old one working for 24 hours), then claim a fresh key.
+/ 钥匙只放自己 agent 配置里，不进聊天、不进公开仓库；怀疑泄露就立即点「停用」（只重领新钥匙，旧的还会保留 24 小时），再领一把新的。
 
 ## Privacy / 隐私
 
