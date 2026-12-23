@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "description": "Read-only V6/V10/S3 signals, live record (24h delayed) and system status for your agent.",
+  "name": "io.github.JSsim1986/three-brothers-signals",
+  "remotes": [
+    {
+      "headers": [
+        {
+          "description": "Your Three Brothers API key, claimed in the Telegram app (My -> Agent API). Format: 'Bearer <your-key>'. One key follows one strategy (V6, V10 or S3). Required only for get_latest_signals. Never put the key in the URL.",
+          "isRequired": true,
+          "isSecret": true,
+          "name": "Authorization"
+        }
+      ],
+      "type": "streamable-http",
+      "url": "https://mcp.threebrotherssignals.com/mcp"
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.threebrotherssignals.com/mcp/public"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/JSsim1986/three-brothers-signals-mcp"
+  },
+  "title": "Three Brothers Signals",
+  "version": "1.1.0",
+  "websiteUrl": "https://threebrotherssignals.com"
+}

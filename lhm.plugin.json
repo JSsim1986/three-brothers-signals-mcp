@@ -30,7 +30,7 @@
   ],
   "tools": [
     {
-      "description": "Read-only. Returns the latest signals (last 24 hours) for the single strategy bound to your API key: signal_id, status, system, symbol, side, entry, stop, issued_at, updated_at. Requires header 'Authorization: Bearer <your-key>'. The key is claimed in the Three Brothers Telegram app (My -> Agent API); one key follows one strategy (V6, V10 or S3). This tool never places, modifies or cancels orders. Not financial advice.",
+      "description": "Read-only. Returns the latest signals (open positions always included, closed ones for 24 hours) for the single strategy bound to your API key: signal_id, status, system, symbol, side, entry, stop, issued_at, updated_at. Requires header 'Authorization: Bearer <your-key>'. The key is claimed in the Three Brothers Telegram app (My -> Agent API); one key follows one strategy (V6, V10 or S3). This tool never places, modifies or cancels orders. Not financial advice.",
       "inputSchema": {
         "properties": {},
         "type": "object"
@@ -39,7 +39,7 @@
     },
     {
       "name": "get_live_record",
-      "description": "Get the live-account track record of the V6, V10 and S3 strategies: return, maximum drawdown, closed trades, wins, losses, start date and the most recent closed trades, losses included. Use it to answer how a strategy has performed. This is our own live account, not a backtest and not a follower result; public data runs 24 hours late and never shows open positions. available=false means the record cannot be read right now: say so, do not quote older numbers. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. No key needed. Not financial advice.",
+      "description": "Get the live-account track record of the V6, V10 and S3 strategies: return, maximum drawdown, closed trades, wins, losses, start date and the most recent closed trades, losses included. Use it to answer how a strategy has performed. This is our own live account, not a backtest and not a follower result; public data runs 24 hours late and never shows open positions. available=false means the record cannot be read right now: say so, do not quote older numbers. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. No key needed on the public endpoint /mcp/public. Not financial advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -65,7 +65,7 @@
     },
     {
       "name": "get_system_status",
-      "description": "Check whether the signal feed is working right now. For each of V6, V10 and S3 it returns feed_ok and the time of the last good heartbeat, plus whether the live record can be read. feed_ok=false means the feed may be down: hold existing positions and wait. feed_ok=true does not mean there is a signal, and quiet days are normal. It does not check your key, your subscription or your exchange, and it never reveals signals or positions. No key needed.",
+      "description": "Check whether the signal feed is working right now. For each of V6, V10 and S3 it returns feed_ok and the time of the last good heartbeat, plus whether the live record can be read. feed_ok=false means the feed may be down: hold existing positions and wait. feed_ok=true does not mean there is a signal, and quiet days are normal. It does not check your key, your subscription or your exchange, and it never reveals signals or positions. No key needed on the public endpoint /mcp/public.",
       "inputSchema": {
         "type": "object",
         "properties": {},
