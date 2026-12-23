@@ -6,7 +6,7 @@
     {
       "headers": [
         {
-          "description": "Your Three Brothers API key, claimed in the Telegram app (My -> Agent API). Format: 'Bearer <your-key>'. One key follows one strategy (V6, V10 or S3). Required only for get_latest_signals. Never put the key in the URL.",
+          "description": "Your Three Brothers API key, claimed in the Telegram app (My -> Agent API). Format: 'Bearer <your-key>'. One key follows one strategy (V6, V10 or S3). Required for every tool on this endpoint; the /mcp/public endpoint needs no key. Never put the key in the URL.",
           "isRequired": true,
           "isSecret": true,
           "name": "Authorization"
