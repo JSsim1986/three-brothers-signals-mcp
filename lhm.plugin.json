@@ -2,11 +2,11 @@
   "author": "JSsim1986",
   "authorUrl": "https://github.com/JSsim1986",
   "cloudEndpoint": "https://mcp.threebrotherssignals.com/mcp",
-  "description": "Read-only V6/V10/S3 trading signals for your own agent: entry, stop, direction, symbol and time, plus the live-account record (24 hours late, our own account, not independently audited) and system status. One key follows one strategy and one sub-account. You execute on your own exchange — we never touch your funds or exchange keys and never place orders for you. Not financial advice.",
+  "description": "Read-only V6/V10/S3 trading signals for your own agent: entry, stop, direction, symbol and time, plus past closed signals for your strategy, the live-account record (24 hours late, our own account, not independently audited) and system status. One key follows one strategy and one sub-account. You execute on your own exchange — we never touch your funds or exchange keys and never place orders for you. Not financial advice.",
   "identifier": "jssim1986-three-brothers-signals",
   "localizations": [
     {
-      "description": "给你的 agent 读的只读 V6/V10/S3 交易信号：进场、止损、方向、币种和时间，加上实盘成绩（晚 24 小时、我们自己的实盘账户、没有外部审核）和系统状态。一把钥匙只跟一个策略、接一个子户口。执行回你自己的交易所——我们不碰你的资金和交易所钥匙、不代下单。信号仅供参考，不构成投资建议。",
+      "description": "给你的 agent 读的只读 V6/V10/S3 交易信号：进场、止损、方向、币种和时间，加上自己策略的已平仓历史信号、实盘成绩（晚 24 小时、我们自己的实盘账户、没有外部审核）和系统状态。一把钥匙只跟一个策略、接一个子户口。执行回你自己的交易所——我们不碰你的资金和交易所钥匙、不代下单。信号仅供参考，不构成投资建议。",
       "locale": "zh-CN",
       "name": "三兄弟信号",
       "tags": [
@@ -36,6 +36,27 @@
         "type": "object"
       },
       "name": "get_latest_signals"
+    },
+    {
+      "name": "get_signal_history",
+      "description": "List past, already closed signals for the strategy bound to your API key, newest first: opened_at, closed_at, side, symbol, entry, initial_stop, last_stop, stop_moves, risk_pct and the result on our own live account. Use it to review a month or to compare your own fills with ours. Open positions are never listed. entry and stops are null when no signal record exists for that trade (signal records start 2026-11-30); do not guess them. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. Key required. Not financial advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "pattern": "^\\d{4}-(0[1-9]|1[0-2])$",
+            "description": "Only trades closed in this month, YYYY-MM, Singapore time. Leave out for all months."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many trades to list. Default 20."
+          }
+        },
+        "additionalProperties": false
+      }
     },
     {
       "name": "get_live_record",
@@ -73,5 +94,5 @@
       }
     }
   ],
-  "version": "1.1.0"
+  "version": "1.2.0"
 }
