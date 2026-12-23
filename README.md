@@ -10,12 +10,28 @@ The service itself runs on our hosted endpoint below.
 给你的 agent 读的只读 V6 / V10 / S3 交易信号，走托管远程 MCP endpoint。
 本仓库只有清单文件和说明文档，没有服务端代码；服务跑在下面的托管 endpoint。
 
+三个只读工具：`get_latest_signals`（要钥匙）、`get_live_record`（实盘成绩，
+不用钥匙只能走 /mcp/public，晚 24 小时、我们自己的实盘账户、没有外部审核，亏单也写；
+是历史不是信号，不能拿来下单）、`get_system_status`（系统状态，不用钥匙只能走 /mcp/public）。
+不用钥匙的网址 `https://mcp.threebrotherssignals.com/mcp/public`
+只有后两个工具，拿不到信号。
+
 - **Remote MCP endpoint:** `https://mcp.threebrotherssignals.com/mcp` (streamable HTTP)
-- **Tool:** `get_latest_signals` (read-only) — latest signals from the last 24 hours for the
-strategy bound to your key: `signal_id`, `status`, `system`, `symbol`, `side`, `entry`,
-`stop`, `issued_at`, `updated_at`.
-- **Auth:** header `Authorization: Bearer <your-key>` — required to call the tool.
-Never put the key in the URL.
+- **Public endpoint (no key):** `https://mcp.threebrotherssignals.com/mcp/public`
+- **Tools (3, all read-only):**
+  - `get_latest_signals` — latest signals for the strategy bound to your key
+    (key required, main endpoint only).
+  - `get_live_record` — live-account record of V6 / V10 / S3, losses included.
+    No key needed on the public endpoint. Public data runs **24 hours late**, comes from **our own live
+    exchange account**, and is **not independently audited**. It is history,
+    not a signal; never trade from it.
+  - `get_system_status` — whether the signal feed is working. No key needed on the public endpoint;
+    it never reveals signals or positions.
+- **Auth:** Main endpoint /mcp: a key is required for every tool.
+Public endpoint /mcp/public: no key, only get_live_record
+and get_system_status; it cannot return signals.
+Header: `Authorization: Bearer <your-key>`. Never put the key in the URL.
+主网址全部要钥匙，不用钥匙只能走 /mcp/public。
 
 ## What it does / 做什么
 
@@ -46,13 +62,13 @@ https://t.me/threebrothers_signals_bot
 Included in the subscription at no extra cost, and available during the 90-day free period.
 No active subscription means no key — activate or renew first.
 3. The key is **shown only once**: copy and store it immediately, never share it.
-Claiming a new key for the same strategy voids the old one instantly.
+Claiming a new key for the same strategy keeps the old one working for 24 hours, then it stops; tapping Disable in the app stops a key immediately.
 If the subscription lapses, keys stop working automatically; renew and claim a fresh key.
 
 1. 在 Telegram 打开三兄弟机器人并进入 App：https://t.me/threebrothers_signals_bot
 2. App 内：**「我的」→「Agent 接口 · 领钥匙」**，点你要跟的策略：**V6 / V10 / S3**。
 含在订阅里不加价，90 天免费期也能领；未订阅或已过期领不了，先开通/续费。
-3. 钥匙**只显示一次**：马上复制存好，不要发给任何人。同一策略重领，旧钥匙立即作废。
+3. 钥匙**只显示一次**：马上复制存好，不要发给任何人。同一策略重领，旧钥匙保留 24 小时后失效；点「停用」立即失效。
 订阅到期未续钥匙自动失效，续费后重新领一把即可。
 
 ## Connect your agent / 接入你的 agent
@@ -85,11 +101,21 @@ https://mcp.threebrotherssignals.com/mcp \
 --header "Authorization: Bearer <your-key>"
 ```
 
-Then ask your agent to call `get_latest_signals` once and report what it returns
-(or "no current signal" if there is none in the last 24 hours).
+No-key public endpoint example / 不用钥匙的接法例子：
 
-然后叫你的 agent 调用一次 `get_latest_signals` 并回报结果
-（最近 24 小时没有信号就回「没有当前信号」）。
+```bash
+claude mcp add --transport http three-brothers-public \
+https://mcp.threebrotherssignals.com/mcp/public
+```
+
+Then ask your agent to call `get_latest_signals` once and report what it returns.
+An empty list with stale=false means no current signal; stale=true means the
+data may be interrupted — do not trade. Open trades are returned however long
+they have been open; closed trades are returned for 24 hours only.
+
+然后叫你的 agent 调用一次 `get_latest_signals` 并回报结果。
+空列表而且 stale=false，才是没有当前信号；stale=true 是数据可能断了，不要下单。
+没平仓的单不管开多久都会给，已平仓的只给 24 小时。
 
 ## Safe execution checklist / 安全执行清单
 
@@ -104,8 +130,8 @@ Then ask your agent to call `get_latest_signals` once and report what it returns
 positions before doing anything — no catch-up orders on missed signals.
 / 同一个 `signal_id` 只开一次；断线重启先查现有仓位，不补下错过的信号。
 - **Guard your key:** keep it only in your agent's config, never in chats or public repos.
-Suspect a leak? Claim a new key — the old one dies instantly.
-/ 钥匙只放自己 agent 配置里，不进聊天、不进公开仓库；怀疑泄露就重领，旧的立即作废。
+Suspect a leak? Tap Disable in the app immediately (claiming a new key alone leaves the old one working for 24 hours), then claim a fresh key.
+/ 钥匙只放自己 agent 配置里，不进聊天、不进公开仓库；怀疑泄露就立即点「停用」（只重领新钥匙，旧的还会保留 24 小时），再领一把新的。
 
 ## Privacy / 隐私
 
