@@ -10,12 +10,26 @@ The service itself runs on our hosted endpoint below.
 给你的 agent 读的只读 V6 / V10 / S3 交易信号，走托管远程 MCP endpoint。
 本仓库只有清单文件和说明文档，没有服务端代码；服务跑在下面的托管 endpoint。
 
+三个只读工具：`get_latest_signals`（要钥匙）、`get_live_record`（实盘成绩，
+不用钥匙，晚 24 小时、我们自己的实盘账户、没有外部审核，亏单也写；
+是历史不是信号，不能拿来下单）、`get_system_status`（系统状态，不用钥匙）。
+不用钥匙的网址 `https://mcp.threebrotherssignals.com/mcp/public`
+只有后两个工具，拿不到信号。
+
 - **Remote MCP endpoint:** `https://mcp.threebrotherssignals.com/mcp` (streamable HTTP)
-- **Tool:** `get_latest_signals` (read-only) — latest signals from the last 24 hours for the
-strategy bound to your key: `signal_id`, `status`, `system`, `symbol`, `side`, `entry`,
-`stop`, `issued_at`, `updated_at`.
-- **Auth:** header `Authorization: Bearer <your-key>` — required to call the tool.
-Never put the key in the URL.
+- **Public endpoint (no key):** `https://mcp.threebrotherssignals.com/mcp/public`
+- **Tools (3, all read-only):**
+  - `get_latest_signals` — latest signals for the strategy bound to your key
+    (key required, main endpoint only).
+  - `get_live_record` — live-account record of V6 / V10 / S3, losses included.
+    No key needed. Public data runs **24 hours late**, comes from **our own live
+    exchange account**, and is **not independently audited**. It is history,
+    not a signal; never trade from it.
+  - `get_system_status` — whether the signal feed is working. No key needed;
+    it never reveals signals or positions.
+- **Auth:** header `Authorization: Bearer <your-key>` — required only for
+`get_latest_signals`. Never put the key in the URL. The public endpoint exposes
+only `get_live_record` and `get_system_status`; it cannot return signals.
 
 ## What it does / 做什么
 
