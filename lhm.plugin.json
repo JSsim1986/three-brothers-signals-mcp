@@ -1,1 +1,77 @@
-{"author":"JSsim1986","authorUrl":"https://github.com/JSsim1986","cloudEndpoint":"https://mcp.threebrotherssignals.com/mcp","description":"Read-only V6/V10/S3 trading signals for your own agent: entry, stop, direction, symbol and time for the last 24 hours. One key follows one strategy and one sub-account. You execute on your own exchange — we never touch your funds or exchange keys and never place orders for you. Not financial advice.","identifier":"jssim1986-three-brothers-signals","localizations":[{"description":"给你的 agent 读的只读 V6/V10/S3 交易信号：最近 24 小时的进场、止损、方向、币种和时间。一把钥匙只跟一个策略、接一个子户口。执行回你自己的交易所——我们不碰你的资金和交易所钥匙、不代下单。信号仅供参考，不构成投资建议。","locale":"zh-CN","name":"三兄弟信号","tags":["交易","信号","比特币","以太坊","加密货币","金融"]}],"name":"Three Brothers Signals","tags":["trading","signals","btc","eth","crypto","finance"],"tools":[{"description":"Read-only. Returns the latest signals (last 24 hours) for the single strategy bound to your API key: signal_id, status, system, symbol, side, entry, stop, issued_at, updated_at. Requires header 'Authorization: Bearer <your-key>'. The key is claimed in the Three Brothers Telegram app (My -> Agent API); one key follows one strategy (V6, V10 or S3). This tool never places, modifies or cancels orders. Not financial advice.","inputSchema":{"properties":{},"type":"object"},"name":"get_latest_signals"}],"version":"1.0.0"}
+{
+  "author": "JSsim1986",
+  "authorUrl": "https://github.com/JSsim1986",
+  "cloudEndpoint": "https://mcp.threebrotherssignals.com/mcp",
+  "description": "Read-only V6/V10/S3 trading signals for your own agent: entry, stop, direction, symbol and time, plus the live-account record (24 hours late, our own account, not independently audited) and system status. One key follows one strategy and one sub-account. You execute on your own exchange — we never touch your funds or exchange keys and never place orders for you. Not financial advice.",
+  "identifier": "jssim1986-three-brothers-signals",
+  "localizations": [
+    {
+      "description": "给你的 agent 读的只读 V6/V10/S3 交易信号：进场、止损、方向、币种和时间，加上实盘成绩（晚 24 小时、我们自己的实盘账户、没有外部审核）和系统状态。一把钥匙只跟一个策略、接一个子户口。执行回你自己的交易所——我们不碰你的资金和交易所钥匙、不代下单。信号仅供参考，不构成投资建议。",
+      "locale": "zh-CN",
+      "name": "三兄弟信号",
+      "tags": [
+        "交易",
+        "信号",
+        "比特币",
+        "以太坊",
+        "加密货币",
+        "金融"
+      ]
+    }
+  ],
+  "name": "Three Brothers Signals",
+  "tags": [
+    "trading",
+    "signals",
+    "btc",
+    "eth",
+    "crypto",
+    "finance"
+  ],
+  "tools": [
+    {
+      "description": "Read-only. Returns the latest signals (last 24 hours) for the single strategy bound to your API key: signal_id, status, system, symbol, side, entry, stop, issued_at, updated_at. Requires header 'Authorization: Bearer <your-key>'. The key is claimed in the Three Brothers Telegram app (My -> Agent API); one key follows one strategy (V6, V10 or S3). This tool never places, modifies or cancels orders. Not financial advice.",
+      "inputSchema": {
+        "properties": {},
+        "type": "object"
+      },
+      "name": "get_latest_signals"
+    },
+    {
+      "name": "get_live_record",
+      "description": "Get the live-account track record of the V6, V10 and S3 strategies: return, maximum drawdown, closed trades, wins, losses, start date and the most recent closed trades, losses included. Use it to answer how a strategy has performed. This is our own live account, not a backtest and not a follower result; public data runs 24 hours late and never shows open positions. available=false means the record cannot be read right now: say so, do not quote older numbers. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. No key needed. Not financial advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "all",
+              "V10",
+              "V6",
+              "S3"
+            ],
+            "description": "Which strategy to return. Default all: the combined account plus each strategy."
+          },
+          "recent_trades": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "How many of the latest closed trades to list, newest first. Default 10."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "get_system_status",
+      "description": "Check whether the signal feed is working right now. For each of V6, V10 and S3 it returns feed_ok and the time of the last good heartbeat, plus whether the live record can be read. feed_ok=false means the feed may be down: hold existing positions and wait. feed_ok=true does not mean there is a signal, and quiet days are normal. It does not check your key, your subscription or your exchange, and it never reveals signals or positions. No key needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "version": "1.1.0"
+}

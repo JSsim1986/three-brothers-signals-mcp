@@ -11,8 +11,8 @@ The service itself runs on our hosted endpoint below.
 本仓库只有清单文件和说明文档，没有服务端代码；服务跑在下面的托管 endpoint。
 
 三个只读工具：`get_latest_signals`（要钥匙）、`get_live_record`（实盘成绩，
-不用钥匙，晚 24 小时、我们自己的实盘账户、没有外部审核，亏单也写；
-是历史不是信号，不能拿来下单）、`get_system_status`（系统状态，不用钥匙）。
+不用钥匙只能走 /mcp/public，晚 24 小时、我们自己的实盘账户、没有外部审核，亏单也写；
+是历史不是信号，不能拿来下单）、`get_system_status`（系统状态，不用钥匙只能走 /mcp/public）。
 不用钥匙的网址 `https://mcp.threebrotherssignals.com/mcp/public`
 只有后两个工具，拿不到信号。
 
@@ -22,14 +22,16 @@ The service itself runs on our hosted endpoint below.
   - `get_latest_signals` — latest signals for the strategy bound to your key
     (key required, main endpoint only).
   - `get_live_record` — live-account record of V6 / V10 / S3, losses included.
-    No key needed. Public data runs **24 hours late**, comes from **our own live
+    No key needed on the public endpoint. Public data runs **24 hours late**, comes from **our own live
     exchange account**, and is **not independently audited**. It is history,
     not a signal; never trade from it.
-  - `get_system_status` — whether the signal feed is working. No key needed;
+  - `get_system_status` — whether the signal feed is working. No key needed on the public endpoint;
     it never reveals signals or positions.
-- **Auth:** header `Authorization: Bearer <your-key>` — required only for
-`get_latest_signals`. Never put the key in the URL. The public endpoint exposes
-only `get_live_record` and `get_system_status`; it cannot return signals.
+- **Auth:** Main endpoint /mcp: a key is required for every tool.
+Public endpoint /mcp/public: no key, only get_live_record
+and get_system_status; it cannot return signals.
+Header: `Authorization: Bearer <your-key>`. Never put the key in the URL.
+主网址全部要钥匙，不用钥匙只能走 /mcp/public。
 
 ## What it does / 做什么
 
@@ -99,11 +101,21 @@ https://mcp.threebrotherssignals.com/mcp \
 --header "Authorization: Bearer <your-key>"
 ```
 
-Then ask your agent to call `get_latest_signals` once and report what it returns
-(or "no current signal" if there is none in the last 24 hours).
+No-key public endpoint example / 不用钥匙的接法例子：
 
-然后叫你的 agent 调用一次 `get_latest_signals` 并回报结果
-（最近 24 小时没有信号就回「没有当前信号」）。
+```bash
+claude mcp add --transport http three-brothers-public \
+https://mcp.threebrotherssignals.com/mcp/public
+```
+
+Then ask your agent to call `get_latest_signals` once and report what it returns.
+An empty list with stale=false means no current signal; stale=true means the
+data may be interrupted — do not trade. Open trades are returned however long
+they have been open; closed trades are returned for 24 hours only.
+
+然后叫你的 agent 调用一次 `get_latest_signals` 并回报结果。
+空列表而且 stale=false，才是没有当前信号；stale=true 是数据可能断了，不要下单。
+没平仓的单不管开多久都会给，已平仓的只给 24 小时。
 
 ## Safe execution checklist / 安全执行清单
 
