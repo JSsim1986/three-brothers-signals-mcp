@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "description": "Read-only V6/V10/S3 signals, live record (24h delayed) and system status for your agent.",
+  "description": "Read-only BTC and ETH trading signals for AI agents, over MCP and API.",
   "name": "io.github.JSsim1986/three-brothers-signals",
   "remotes": [
     {
@@ -20,7 +20,7 @@
     "source": "github",
     "url": "https://github.com/JSsim1986/three-brothers-signals-mcp"
   },
-  "title": "Three Brothers Signals",
-  "version": "1.1.1",
+  "title": "Three Brothers BTC Signals MCP",
+  "version": "1.2.0",
   "websiteUrl": "https://threebrotherssignals.com"
 }
