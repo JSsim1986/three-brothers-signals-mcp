@@ -2,11 +2,11 @@
   "author": "JSsim1986",
   "authorUrl": "https://github.com/JSsim1986",
   "cloudEndpoint": "https://mcp.threebrotherssignals.com/mcp",
-  "description": "Read-only V6/V10/S3 trading signals for your own agent: entry, stop, direction, symbol and time, plus past closed signals for your strategy, the live-account record (24 hours late, our own account, not independently audited) and system status. One key follows one strategy and one sub-account. You execute on your own exchange — we never touch your funds or exchange keys and never place orders for you. Not financial advice.",
+  "description": "Read-only BTC and ETH trading signals for AI agents, over MCP and API. Each signal gives the direction, entry and stop, and your agent is told when the stop moves and when the trade closes. We never touch your funds or exchange keys and never place orders for you. Four read-only tools: latest signals, your closed signals, our live record and system status. The live record covers our own account, is not independently audited, is updated once a month and includes losses. One key follows one strategy; keys are claimed in our Telegram app, free for the first 90 days. Not financial advice.",
   "identifier": "jssim1986-three-brothers-signals",
   "localizations": [
     {
-      "description": "给你的 agent 读的只读 V6/V10/S3 交易信号：进场、止损、方向、币种和时间，加上自己策略的已平仓历史信号、实盘成绩（晚 24 小时、我们自己的实盘账户、没有外部审核）和系统状态。一把钥匙只跟一个策略、接一个子户口。执行回你自己的交易所——我们不碰你的资金和交易所钥匙、不代下单。信号仅供参考，不构成投资建议。",
+      "description": "给 AI agent 读的 BTC 和 ETH 只读交易信号，走 MCP 和 API。每张信号都有方向、进场和止损，移止损、平仓都会通知。我们不碰你的资金和交易所钥匙，也不代下单。四个只读工具：最新信号、自己的已平仓信号、实盘成绩、系统状态。实盘成绩是我们自己的账户，没有外部审核，每月更新一次，亏损也写。一把钥匙只跟一个策略，在 Telegram App 里领，前 90 天免费。不构成投资建议。",
       "locale": "zh-CN",
       "name": "三兄弟信号",
       "tags": [
@@ -19,18 +19,21 @@
       ]
     }
   ],
-  "name": "Three Brothers Signals",
+  "name": "Three Brothers BTC Signals MCP",
   "tags": [
+    "mcp",
+    "ai-agent",
     "trading",
     "signals",
     "btc",
     "eth",
     "crypto",
-    "finance"
+    "finance",
+    "bitcoin"
   ],
   "tools": [
     {
-      "description": "Read-only. Returns the latest signals (open positions always included, closed ones for 24 hours) for the single strategy bound to your API key: signal_id, status, system, symbol, side, entry, stop, issued_at, updated_at. Requires header 'Authorization: Bearer <your-key>'. The key is claimed in the Three Brothers Telegram app (My -> Agent API); one key follows one strategy (V6, V10 or S3). This tool never places, modifies or cancels orders. Not financial advice.",
+      "description": "Get the latest trading signals for the strategy bound to your API key (current open/stop_moved positions are always included however old; closed events only within 24h). Response also carries server_time, feed_last_ok_at and stale (true when the publisher heartbeat is over 300s old or missing for your strategy): empty list with stale=false means truly no signal; stale=true means the feed may be down, do not treat it as no signal or closed. Fields: system, symbol, side, entry, stop, risk_pct (the final risk for this trade in percent, use it as is), signal_id, status, issued_at, updated_at. Read-only. Not financial advice.",
       "inputSchema": {
         "properties": {},
         "type": "object"
@@ -39,7 +42,7 @@
     },
     {
       "name": "get_signal_history",
-      "description": "List past, already closed signals for the strategy bound to your API key, newest first: opened_at, closed_at, side, symbol, entry, initial_stop, last_stop, stop_moves, risk_pct and the result on our own live account. Use it to review a month or to compare your own fills with ours. Open positions are never listed. entry and stops are null when no signal record exists for that trade (signal records start 2026-11-30); do not guess them. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. Key required. Not financial advice.",
+      "description": "List closed signals opened after your current membership started, for the strategy bound to your API key, newest first: opened_at, closed_at, side, symbol, entry, initial_stop, last_stop, stop_moves, risk_pct and the result on our own live account. Use it to review a month or to compare your own fills with ours. Open positions are never listed. entry and stops are null when no signal record exists for that trade (signal records start 2026-11-30); do not guess them. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. Key required. Not financial advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -60,7 +63,7 @@
     },
     {
       "name": "get_live_record",
-      "description": "Get the live-account track record of the V6, V10 and S3 strategies: return, maximum drawdown, closed trades, wins, losses, start date and the most recent closed trades, losses included. Use it to answer how a strategy has performed. This is our own live account, not a backtest and not a follower result; public data runs 24 hours late and never shows open positions. available=false means the record cannot be read right now: say so, do not quote older numbers. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. No key needed on the public endpoint /mcp/public. Not financial advice.",
+      "description": "Get the live-account track record of the three strategies combined: return, maximum drawdown, closed trades, wins, losses, monthly returns and a win/loss list by month, losses included, plus one cumulative return and start date for each of V6, V10 and S3. Use it to answer how the account or a strategy has performed. This is our own live account, not a backtest and not a follower result. Combined results are updated once a month, up to the end of the previous month (see through); per-strategy figures are updated once a year in January, up to strategies_through. It never shows dates, sides or sizes of single trades or open positions. available=false means the record cannot be read right now: say so, do not quote older numbers. It is history, not a signal: never open, change or close an order from it; use get_latest_signals for that. No key needed on the public endpoint /mcp/public. Not financial advice.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -72,13 +75,13 @@
               "V6",
               "S3"
             ],
-            "description": "Which strategy to return. Default all: the combined account plus each strategy."
+            "description": "Default all: the combined account plus the cumulative return of each strategy. For one strategy: only its cumulative return, start date and the last day covered."
           },
           "recent_trades": {
             "type": "integer",
             "minimum": 0,
             "maximum": 50,
-            "description": "How many of the latest closed trades to list, newest first. Default 10."
+            "description": "How many closed trades to list as month and win or loss, newest month first. Whole months are listed until at least this many are shown. Default 10; 0 for none."
           }
         },
         "additionalProperties": false
@@ -94,5 +97,5 @@
       }
     }
   ],
-  "version": "1.2.0"
+  "version": "1.3.0"
 }

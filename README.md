@@ -1,20 +1,27 @@
-# Three Brothers Signals / 三兄弟信号
+# Three Brothers BTC Signals MCP / 三兄弟信号
 
 Website / 官网: https://threebrotherssignals.com
 
 **Your agent. Our signals. Your exchange.**
 **用你的 agent 接三兄弟信号，回你自己的交易所执行。**
 
-Read-only V6 / V10 / S3 trading signals for your own agent, over a hosted remote MCP endpoint.
+Read-only BTC and ETH trading signals for AI agents, over MCP and API.
+Each signal gives the direction, entry and stop, and your agent is told when the stop moves and when the trade closes. We never touch your funds or exchange keys and never place orders for you.
+Exchange agent tools place the orders. We supply the signals: entry, stop and close. The live record is public, losses included.
+
 This repository contains only this listing manifest and documentation — no server code.
 The service itself runs on our hosted endpoint below.
 
-给你的 agent 读的只读 V6 / V10 / S3 交易信号，走托管远程 MCP endpoint。
+给 AI agent 读的 BTC 和 ETH 只读交易信号，走 MCP 和 API。
+每张信号都有方向、进场和止损，移止损、平仓都会通知。我们不碰你的资金和交易所钥匙，也不代下单。
+交易所的 agent 工具负责下单，我们负责给信号。进场、止损、平仓都有，实盘成绩公开，亏的也列。
+
 本仓库只有清单文件和说明文档，没有服务端代码；服务跑在下面的托管 endpoint。
 
-四个只读工具：`get_latest_signals`（要钥匙）、`get_signal_history`（历史信号，要钥匙，只看自己的策略，只给已平仓的单，进场和止损从 2026-11-30 开始有记录，之前为 null 不要猜；是历史不是信号，不能拿来下单）、`get_live_record`（实盘成绩，
-不用钥匙只能走 /mcp/public，晚 24 小时、我们自己的实盘账户、没有外部审核，亏单也写；
-是历史不是信号，不能拿来下单）、`get_system_status`（系统状态，不用钥匙只能走 /mcp/public）。
+四个只读工具：`get_latest_signals`（要钥匙）、`get_signal_history`（要钥匙，只给自己的策略、加入以后开的、已平仓的单；
+进场和止损从 2026-11-30 开始有记录，之前为 null 不要猜）、`get_live_record`（我们自己实盘账户的成绩，没有外部审核，亏损也写；
+三个策略合计每月更新一次，各策略的累计回报每年 1 月更新一次）、`get_system_status`（信号有没有正常送）。
+后三个都不是信号，不能拿来下单。
 不用钥匙的网址 `https://mcp.threebrotherssignals.com/mcp/public`
 只有后两个工具，拿不到信号。
 
@@ -23,14 +30,14 @@ The service itself runs on our hosted endpoint below.
 - **Tools (4, all read-only):**
   - `get_latest_signals` — latest signals for the strategy bound to your key
     (key required, main endpoint only).
-  - `get_signal_history` — past, already closed signals for the strategy bound to
-    your key only (key required, main endpoint only). Entry and stops are recorded
-    from 2026-11-30; earlier trades show null — do not guess them. Open positions
+  - `get_signal_history` — closed signals of the strategy bound to your key, only those
+    opened after your membership started (key required, main endpoint only). Entry and stops
+    are recorded from 2026-11-30; earlier trades show null — do not guess them. Open positions
     are never listed. It is history, not a signal; never trade from it.
-  - `get_live_record` — live-account record of V6 / V10 / S3, losses included.
-    No key needed on the public endpoint. Public data runs **24 hours late**, comes from **our own live
-    exchange account**, and is **not independently audited**. It is history,
-    not a signal; never trade from it.
+  - `get_live_record` — results of **our own live exchange account**, losses included,
+    **not independently audited**. Combined results are updated once a month; the cumulative
+    return of each strategy is updated once a year, in January. No key needed on the public
+    endpoint. It is history, not a signal; never trade from it.
   - `get_system_status` — whether the signal feed is working. No key needed on the public endpoint;
     it never reveals signals or positions.
 - **Auth:** Main endpoint /mcp: a key is required for every tool.
@@ -43,7 +50,8 @@ Header: `Authorization: Bearer <your-key>`. Never put the key in the URL.
 
 - One key follows **one strategy** (V6, V10 or S3) and connects to **one sub-account**.
 Following all three = three keys, three sub-accounts; funds and signals never mix.
-- Signals give entry and stop; position sizing and execution are yours, on your own exchange.
+- Signals give direction, entry and stop, then every stop move and the close. There is no target price.
+Position sizing and execution are yours, on your own exchange.
 - We never touch your funds or your exchange keys, and we never place orders for you.
 Do not send us your exchange API key — it is never needed.
 - Backtests are simulations, not live results. Signals are for reference only and are
@@ -51,7 +59,7 @@ Do not send us your exchange API key — it is never needed.
 
 - 一把钥匙只跟**一个策略**（V6 / V10 / S3 三选一）、只接**一个子户口**。
 三个都跟 = 三把钥匙、三个子户口，钱分开、信号不串。
-- 信号只给进场与止损；仓位和执行由你自己在自己的交易所决定。
+- 信号给方向、进场和止损，之后每次移止损和平仓都会给，没有目标价。仓位和执行由你自己在自己的交易所决定。
 - 我们不碰你的资金和交易所钥匙、不代下单。不要把交易所钥匙发给我们——用不上。
 - 回测为模拟，不是实盘。信号仅供参考，**不构成投资建议**，自动执行风险自负。
 
@@ -78,6 +86,11 @@ If the subscription lapses, keys stop working automatically; renew and claim a f
 订阅到期未续钥匙自动失效，续费后重新领一把即可。
 
 ## Connect your agent / 接入你的 agent
+
+Step-by-step guides / 一步一步的教学：
+[Claude](https://threebrotherssignals.com/guides/connect-claude) ·
+[your own agent](https://threebrotherssignals.com/guides/connect-your-own-agent) ·
+[when your agent is asleep](https://threebrotherssignals.com/guides/agent-asleep)
 
 Add the remote MCP server to any MCP client that supports streamable HTTP with custom headers,
 using the endpoint above and your key in the `Authorization` header. Generic shape:
@@ -150,5 +163,5 @@ API 钥匙只存哈希。完整政策：https://mcp.threebrotherssignals.com/pri
 
 ---
 
-*Three Brothers Signals — signals only, execution is yours. Not financial advice.
+*Three Brothers BTC Signals — signals only, execution is yours. Not financial advice.
 三兄弟信号——只给信号，执行在你。信号仅供参考，不构成投资建议。*
